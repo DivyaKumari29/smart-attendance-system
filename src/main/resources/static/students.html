@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Students</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+</head>
+
+<body class="bg-light">
+
+<!-- NAVBAR -->
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+
+    <div class="container">
+
+        <a class="navbar-brand fw-bold"
+           href="index.html">
+
+            Smart Attendance
+
+        </a>
+
+        <div class="navbar-nav ms-auto">
+
+            <a class="nav-link text-white"
+               href="index.html">
+
+                Home
+
+            </a>
+
+            <a class="nav-link text-white"
+               href="students.html">
+
+                Students
+
+            </a>
+
+            <a class="nav-link text-white"
+               href="attendance.html">
+
+                Attendance
+
+            </a>
+
+            <a class="nav-link text-white"
+               href="dashboard.html">
+
+                Dashboard
+
+            </a>
+
+        </div>
+
+    </div>
+
+</nav>
+
+<!-- MAIN CONTENT -->
+
+<div class="container mt-4">
+
+    <!-- ADD STUDENT CARD -->
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-primary text-white">
+
+            <h5 class="mb-0">
+
+                Add Student
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-4">
+
+                    <input id="name"
+                           class="form-control"
+                           placeholder="Student Name">
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <input id="email"
+                           class="form-control"
+                           placeholder="Email">
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <input id="department"
+                           class="form-control"
+                           placeholder="Department">
+
+                </div>
+
+            </div>
+
+            <button onclick="addStudent()"
+                    class="btn btn-primary mt-3">
+
+                Add Student
+
+            </button>
+
+        </div>
+
+    </div>
+    <br>
+    <div class="row mb-3">
+
+        <div class="col-md-4">
+
+            <input
+                    id="searchName"
+                    class="form-control"
+                    placeholder="Search Student Name">
+
+        </div>
+
+        <div class="col-md-2">
+
+            <button
+                    onclick="searchStudent()"
+                    class="btn btn-success">
+
+                Search
+
+            </button>
+
+        </div>
+
+        <div class="col-md-2">
+
+            <button
+                    onclick="resetSearch()"
+                    class="btn btn-secondary">
+
+                Reset
+
+            </button>
+
+        </div>
+
+    </div>
+    <!-- STUDENT TABLE -->
+
+    <div class="card shadow-sm mt-4">
+
+        <div class="card-header bg-success text-white">
+
+            <h5 class="mb-0">
+
+                Students List
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <table class="table table-striped table-hover">
+
+                <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+
+                <tbody id="studentsTable">
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- FOOTER -->
+
+<footer class="text-center mt-5 mb-3 text-muted">
+
+    <hr>
+
+    <p>
+
+        Smart Attendance System <br>
+
+        Developed using Spring Boot, JPA, H2 Database and Bootstrap
+
+    </p>
+
+</footer>
+<script>
+
+    let editId = null;
+
+    function renderStudents(students){
+
+        let rows = '';
+
+        students.forEach(student => {
+
+            rows += `
+        <tr>
+
+            <td>${student.id}</td>
+
+            <td>${student.name}</td>
+
+            <td>${student.email}</td>
+
+            <td>${student.department}</td>
+
+            <td>
+
+                <button
+                    class="btn btn-warning btn-sm me-1"
+                    onclick="editStudent(
+                        ${student.id},
+                        '${student.name}',
+                        '${student.email}',
+                        '${student.department}'
+                    )">
+
+                    Edit
+
+                </button>
+
+                <button
+                    class="btn btn-danger btn-sm"
+                    onclick="deleteStudent(${student.id})">
+
+                    Delete
+
+                </button>
+
+            </td>
+
+        </tr>`;
+        });
+
+        document.getElementById(
+            "studentsTable"
+        ).innerHTML = rows;
+    }
+
+    async function loadStudents() {
+
+        const response =
+            await fetch('/students');
+
+        const students =
+            await response.json();
+
+        renderStudents(students);
+    }
+
+    async function addStudent() {
+
+        const student = {
+
+            name:
+            document.getElementById("name").value,
+
+            email:
+            document.getElementById("email").value,
+
+            department:
+            document.getElementById("department").value
+        };
+
+        if(editId == null){
+
+            await fetch('/students', {
+
+                method: 'POST',
+
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+
+                body: JSON.stringify(student)
+            });
+
+            alert("Student added successfully!");
+
+        } else {
+
+            await fetch(`/students/${editId}`, {
+
+                method: 'PUT',
+
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+
+                body: JSON.stringify(student)
+            });
+
+            alert("Student updated successfully!");
+
+            editId = null;
+        }
+
+        document.getElementById("name").value = "";
+        document.getElementById("email").value = "";
+        document.getElementById("department").value = "";
+
+        loadStudents();
+    }
+
+    function editStudent(
+        id,
+        name,
+        email,
+        department
+    ){
+
+        editId = id;
+
+        document.getElementById(
+            "name"
+        ).value = name;
+
+        document.getElementById(
+            "email"
+        ).value = email;
+
+        document.getElementById(
+            "department"
+        ).value = department;
+    }
+
+    async function deleteStudent(id){
+
+        if(
+            !confirm(
+                "Delete this student?"
+            )
+        ){
+            return;
+        }
+
+        await fetch(`/students/${id}`, {
+
+            method: 'DELETE'
+        });
+
+        alert("Student deleted successfully!");
+
+        loadStudents();
+    }
+
+    async function searchStudent() {
+
+        const name =
+            document.getElementById(
+                "searchName"
+            ).value.trim();
+
+        if(name === ""){
+
+            loadStudents();
+            return;
+        }
+
+        const response =
+            await fetch(
+                `/students/search?name=${encodeURIComponent(name)}`
+            );
+
+        const students =
+            await response.json();
+
+        renderStudents(students);
+
+        if(students.length === 0){
+
+            alert("No student found!");
+        }
+    }
+
+    function resetSearch(){
+
+        document.getElementById(
+            "searchName"
+        ).value = "";
+
+        loadStudents();
+    }
+
+    loadStudents();
+
+</script>
+</body>
+
+</html>
